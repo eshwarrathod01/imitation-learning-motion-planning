@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>il_bridge</name>
+  <version>1.0.0</version>
+  <description>ROS-Python bridge for imitation learning policy deployment</description>
+  
+  <maintainer email="developer@example.com">IL Motion Planning Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>ackermann_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>tf</depend>
+  <depend>tf2_ros</depend>
+  <depend>il_msgs</depend>
+  <depend>message_filters</depend>
+</package>

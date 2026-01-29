@@ -1,0 +1,177 @@
+# Evaluation Configuration
+
+evaluation:
+  # Test scenarios
+  scenarios:
+    - name: "simple_straight"
+      world: "simple_road"
+      num_episodes: 20
+      max_steps: 300
+      
+    - name: "intersection_with_traffic"
+      world: "intersection_world"
+      num_episodes: 30
+      max_steps: 500
+      
+    - name: "urban_dense"
+      world: "urban_dense"
+      num_episodes: 50
+      max_steps: 800
+      
+    - name: "highway_merge"
+      world: "highway"
+      num_episodes: 30
+      max_steps: 600
+      
+    - name: "pedestrian_zone"
+      world: "pedestrian_area"
+      num_episodes: 40
+      max_steps: 700
+  
+  # Evaluation frequency
+  eval_frequency: 10  # every N training epochs
+  
+  # Output
+  output_dir: "evaluation_results"
+  save_videos: true
+  save_trajectories: true
+  save_rosbags: false
+  generate_report: true
+
+# Safety-critical metrics
+metrics:
+  # Collision metrics
+  collision:
+    enabled: true
+    types:
+      - "vehicle"
+      - "pedestrian"
+      - "static_obstacle"
+      - "boundary"
+    distance_threshold: 0.3  # meters
+    
+  # Success metrics
+  success:
+    goal_distance_threshold: 2.0  # meters
+    timeout_is_failure: true
+    
+  # Rule violations
+  rule_violations:
+    enabled: true
+    rules:
+      - name: "red_light"
+        weight: 1.0
+        critical: true
+        
+      - name: "stop_sign"
+        weight: 1.0
+        critical: true
+        
+      - name: "speed_limit"
+        weight: 0.5
+        critical: false
+        threshold: 1.5  # m/s over limit
+        
+      - name: "lane_departure"
+        weight: 0.7
+        critical: false
+        threshold: 0.5  # meters from lane center
+        
+      - name: "wrong_way"
+        weight: 1.0
+        critical: true
+        
+      - name: "crosswalk_violation"
+        weight: 0.8
+        critical: false
+  
+  # Comfort metrics
+  comfort:
+    enabled: true
+    
+    # Jerk (rate of change of acceleration)
+    jerk:
+      longitudinal_threshold: 10.0  # m/s³
+      lateral_threshold: 10.0       # m/s³
+      
+    # Acceleration
+    acceleration:
+      longitudinal_max: 4.0  # m/s²
+      longitudinal_min: -5.0 # m/s² (braking)
+      lateral_max: 3.0       # m/s²
+      
+    # Steering
+    steering:
+      max_angle: 0.5          # rad
+      max_rate: 0.3           # rad/s
+      smoothness_window: 10   # timesteps
+  
+  # Efficiency metrics
+  efficiency:
+    enabled: true
+    
+    time_to_goal:
+      optimal_time_multiplier: 1.5  # acceptable = optimal * multiplier
+      
+    path_length:
+      optimal_path_multiplier: 1.3
+      
+    average_speed:
+      min_acceptable: 5.0  # m/s
+  
+  # Progress metrics
+  progress:
+    enabled: true
+    
+    waypoint_completion:
+      threshold_distance: 3.0  # meters
+      
+    forward_progress:
+      min_rate: 0.5  # m/s average over window
+      window_size: 50  # timesteps
+
+# Aggregation and reporting
+reporting:
+  # Summary statistics
+  statistics:
+    - "mean"
+    - "std"
+    - "min"
+    - "max"
+    - "median"
+    - "percentile_95"
+    - "percentile_99"
+  
+  # Output formats
+  formats:
+    - "csv"
+    - "json"
+    - "markdown"
+    - "tensorboard"
+  
+  # Comparison baselines
+  baselines:
+    expert:
+      path: "data/expert_evaluation.json"
+    bc_baseline:
+      path: null
+    
+  # Visualization
+  visualization:
+    plot_trajectories: true
+    plot_metrics_over_time: true
+    generate_heatmaps: true
+    
+# Safety fallback during evaluation
+safety:
+  emergency_brake:
+    enabled: true
+    min_distance_to_obstacle: 1.0  # meters
+    max_deceleration: -6.0         # m/s²
+    
+  timeout:
+    max_episode_duration: 180  # seconds
+    
+  recovery:
+    max_recovery_attempts: 3
+    recovery_timeout: 10  # seconds

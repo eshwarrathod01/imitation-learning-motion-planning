@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Arguments -->
+  <arg name="checkpoint" default=""/>
+  <arg name="config" default="$(find il_bridge)/config/policy_config.yaml"/>
+  <arg name="device" default="cuda"/>
+  <arg name="rate" default="20.0"/>
+  
+  <!-- Policy node -->
+  <node name="policy_node" pkg="il_bridge" type="policy_node.py" output="screen">
+    <param name="checkpoint_path" value="$(arg checkpoint)"/>
+    <param name="config_path" value="$(arg config)"/>
+    <param name="device" value="$(arg device)"/>
+    <param name="publish_rate" value="$(arg rate)"/>
+    
+    <!-- Input topics -->
+    <param name="camera_topic" value="/camera/image_raw"/>
+    <param name="lidar_topic" value="/lidar/points"/>
+    <param name="vehicle_state_topic" value="/vehicle/state"/>
+    
+    <!-- Output topics -->
+    <param name="command_topic" value="/vehicle/ackermann_cmd"/>
+    <param name="visualization_topic" value="/policy/visualization"/>
+    
+    <!-- Synchronization -->
+    <param name="queue_size" value="10"/>
+    <param name="slop" value="0.1"/>  <!-- 100ms tolerance -->
+    
+    <!-- Safety -->
+    <param name="enable_safety_monitor" value="true"/>
+    <param name="max_steering_rate" value="0.5"/>  <!-- rad/s -->
+    <param name="max_acceleration" value="3.0"/>  <!-- m/s^2 -->
+  </node>
+  
+  <!-- Safety monitor (optional) -->
+  <node name="safety_monitor" pkg="il_bridge" type="safety_monitor.py" output="screen">
+    <param name="vehicle_state_topic" value="/vehicle/state"/>
+    <param name="command_topic" value="/vehicle/ackermann_cmd"/>
+    <param name="violation_topic" value="/safety/violations"/>
+    <param name="emergency_stop_topic" value="/safety/emergency_stop"/>
+  </node>
+  
+  <!-- RViz for visualization (optional) -->
+  <node name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find il_bridge)/config/policy_visualization.rviz"/>
+</launch>

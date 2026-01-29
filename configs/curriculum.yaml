@@ -1,0 +1,114 @@
+# Curriculum Learning Configuration
+
+curriculum:
+  enabled: true
+  
+  # Curriculum stages
+  stages:
+    - name: "stage_1_straight"
+      description: "Straight roads, no traffic"
+      world: "simple_road"
+      max_episodes: 100
+      success_threshold: 0.95
+      collision_threshold: 0.05
+      scenarios:
+        - type: "straight_road"
+          length: 200
+          traffic_density: 0.0
+          static_obstacles: 0
+          dynamic_obstacles: 0
+          weather: "clear"
+          time_of_day: "day"
+    
+    - name: "stage_2_intersections"
+      description: "Intersections with static obstacles"
+      world: "intersection_world"
+      max_episodes: 150
+      success_threshold: 0.90
+      collision_threshold: 0.10
+      scenarios:
+        - type: "four_way_intersection"
+          traffic_lights: true
+          static_obstacles: 3
+          dynamic_obstacles: 0
+          weather: "clear"
+          time_of_day: "day"
+        - type: "t_intersection"
+          traffic_lights: false
+          static_obstacles: 2
+          dynamic_obstacles: 0
+          weather: "clear"
+          time_of_day: "day"
+    
+    - name: "stage_3_dynamic_traffic"
+      description: "Dynamic traffic with scripted vehicles"
+      world: "urban_light"
+      max_episodes: 200
+      success_threshold: 0.85
+      collision_threshold: 0.15
+      scenarios:
+        - type: "urban_street"
+          traffic_density: 0.3
+          static_obstacles: 5
+          dynamic_obstacles: 3
+          weather: "clear"
+          time_of_day: "day"
+        - type: "roundabout"
+          traffic_density: 0.2
+          static_obstacles: 2
+          dynamic_obstacles: 2
+          weather: "clear"
+          time_of_day: "day"
+    
+    - name: "stage_4_complex_urban"
+      description: "Dense urban scenarios with varied conditions"
+      world: "urban_dense"
+      max_episodes: 300
+      success_threshold: 0.80
+      collision_threshold: 0.15
+      scenarios:
+        - type: "downtown"
+          traffic_density: 0.6
+          static_obstacles: 10
+          dynamic_obstacles: 8
+          weather: "rain"
+          time_of_day: "day"
+        - type: "highway_merge"
+          traffic_density: 0.5
+          static_obstacles: 2
+          dynamic_obstacles: 6
+          weather: "clear"
+          time_of_day: "night"
+        - type: "pedestrian_crossing"
+          traffic_density: 0.4
+          static_obstacles: 5
+          dynamic_obstacles: 5
+          weather: "fog"
+          time_of_day: "dusk"
+  
+  # Progression rules
+  progression:
+    evaluation_episodes: 50
+    min_episodes_before_advance: 30
+    auto_advance: true
+    allow_skip: false
+    
+  # Domain randomization per stage
+  domain_randomization:
+    weather: ["clear", "rain", "fog", "cloudy"]
+    time_of_day: ["day", "night", "dawn", "dusk"]
+    lighting: [0.7, 1.3]  # brightness multiplier range
+    friction: [0.8, 1.2]  # road friction range
+    wind: [0.0, 5.0]      # wind speed m/s
+
+training:
+  # Training schedule per stage
+  stage_training:
+    epochs_per_stage: 30
+    continue_from_previous: true
+    freeze_encoder: false
+  
+  # Mix data from previous stages
+  data_mixing:
+    enabled: true
+    mixture_weights: [0.3, 0.3, 0.2, 0.2]  # older stages get less weight

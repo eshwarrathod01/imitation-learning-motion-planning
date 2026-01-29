@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="urban_city">
+    <!-- Physics -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <gravity>0 0 -9.81</gravity>
+    </physics>
+
+    <!-- Lighting -->
+    <scene>
+      <ambient>0.5 0.5 0.5 1.0</ambient>
+      <background>0.7 0.8 1.0 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- Sun -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Ground plane -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- Roads -->
+    <road name="main_street">
+      <width>8</width>
+      <point>0 0 0.01</point>
+      <point>100 0 0.01</point>
+      <material>
+        <script>
+          <uri>file://media/materials/scripts/gazebo.material</uri>
+          <name>Gazebo/Road</name>
+        </script>
+      </material>
+    </road>
+
+    <road name="cross_street">
+      <width>8</width>
+      <point>50 -50 0.01</point>
+      <point>50 50 0.01</point>
+      <material>
+        <script>
+          <uri>file://media/materials/scripts/gazebo.material</uri>
+          <name>Gazebo/Road</name>
+        </script>
+      </material>
+    </road>
+
+    <!-- Buildings -->
+    <include>
+      <uri>model://building_1</uri>
+      <name>building_left_1</name>
+      <pose>-10 -10 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://building_2</uri>
+      <name>building_right_1</name>
+      <pose>10 -10 0 0 0 0</pose>
+    </include>
+
+    <!-- Traffic lights -->
+    <include>
+      <uri>model://traffic_light</uri>
+      <name>traffic_light_1</name>
+      <pose>48 -2 0 0 0 1.5708</pose>
+    </include>
+
+    <!-- Static obstacles -->
+    <include>
+      <uri>model://construction_barrel</uri>
+      <name>barrel_1</name>
+      <pose>30 -3 0 0 0 0</pose>
+    </include>
+
+    <!-- Plugin for dynamic traffic -->
+    <plugin name="actor_plugin" filename="libActorPlugin.so">
+      <velocity>1.0</velocity>
+    </plugin>
+
+    <!-- GUI settings -->
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose>-20 -20 15 0 0.5 0.785</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+  </world>
+</sdf>

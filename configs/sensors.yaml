@@ -1,0 +1,119 @@
+# Sensor Configuration
+
+sensors:
+  # RGB Camera
+  camera:
+    enabled: true
+    topic: "/camera/image_raw"
+    encoding: "rgb8"
+    width: 640
+    height: 480
+    fov: 90  # degrees
+    update_rate: 30  # Hz
+    
+    # Camera intrinsics
+    intrinsics:
+      fx: 554.25
+      fy: 554.25
+      cx: 320.5
+      cy: 240.5
+    
+    # Preprocessing
+    preprocessing:
+      resize: [224, 224]
+      normalize: true
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+      crop: null  # [top, bottom, left, right]
+  
+  # LiDAR
+  lidar:
+    enabled: true
+    topic: "/lidar/points"
+    type: "velodyne"  # velodyne, ouster, livox
+    channels: 16
+    update_rate: 10  # Hz
+    range_min: 0.5    # meters
+    range_max: 100.0  # meters
+    
+    # Point cloud processing
+    preprocessing:
+      voxel_size: 0.1
+      max_points: 50000
+      remove_ground: false
+      height_filter: [-2.0, 2.0]  # meters
+      
+    # BEV projection (if used)
+    bev:
+      enabled: false
+      x_range: [-50, 50]  # meters
+      y_range: [-50, 50]  # meters
+      z_range: [-3, 3]    # meters
+      resolution: 0.2     # meters per pixel
+      features: ["occupancy", "height", "intensity"]
+  
+  # Vehicle State
+  state:
+    enabled: true
+    topic: "/vehicle/state"
+    update_rate: 50  # Hz
+    
+    # State vector components
+    components:
+      - "speed"           # m/s
+      - "yaw_rate"        # rad/s
+      - "acceleration_x"  # m/s²
+      - "acceleration_y"  # m/s²
+      - "steering_angle"  # rad
+      - "position_x"      # meters (relative to start)
+      - "position_y"      # meters (relative to start)
+      - "heading"         # rad
+    
+    # Normalization
+    normalization:
+      speed: [0.0, 30.0]
+      yaw_rate: [-1.0, 1.0]
+      acceleration_x: [-5.0, 5.0]
+      acceleration_y: [-5.0, 5.0]
+      steering_angle: [-0.5, 0.5]
+      position_x: [-100.0, 100.0]
+      position_y: [-100.0, 100.0]
+      heading: [-3.14159, 3.14159]
+  
+  # GPS (optional)
+  gps:
+    enabled: false
+    topic: "/gps/fix"
+    update_rate: 10  # Hz
+  
+  # IMU (optional)
+  imu:
+    enabled: false
+    topic: "/imu/data"
+    update_rate: 100  # Hz
+
+# Sensor fusion
+fusion:
+  synchronization:
+    method: "approximate_time"  # exact_time, approximate_time
+    max_time_diff: 0.05  # seconds
+    queue_size: 10
+  
+  # Feature extraction timing
+  extraction:
+    async_processing: false
+    batch_processing: false
+
+# Data recording
+recording:
+  rosbag:
+    enabled: true
+    topics:
+      - "/camera/image_raw"
+      - "/lidar/points"
+      - "/vehicle/state"
+      - "/cmd_vel"
+      - "/collision"
+      - "/traffic_violation"
+    compression: "lz4"
+    split_size: 2048  # MB

@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Arguments -->
+  <arg name="world_name" default="urban_city"/>
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>
+  <arg name="verbose" default="false"/>
+
+  <!-- Vehicle spawn parameters -->
+  <arg name="vehicle_name" default="ego_vehicle"/>
+  <arg name="spawn_x" default="0.0"/>
+  <arg name="spawn_y" default="0.0"/>
+  <arg name="spawn_z" default="0.5"/>
+  <arg name="spawn_yaw" default="0.0"/>
+
+  <!-- Launch Gazebo world -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find il_sim)/worlds/$(arg world_name).world"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
+    <arg name="debug" value="$(arg debug)"/>
+    <arg name="verbose" value="$(arg verbose)"/>
+  </include>
+
+  <!-- Load vehicle description -->
+  <param name="robot_description" 
+         command="$(find xacro)/xacro '$(find il_sim)/urdf/ego_vehicle.urdf.xacro'"/>
+
+  <!-- Spawn vehicle -->
+  <node name="spawn_vehicle" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -param robot_description -model $(arg vehicle_name)
+              -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z)
+              -Y $(arg spawn_yaw)"
+        output="screen"/>
+
+  <!-- Robot state publisher -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+
+  <!-- Joint state publisher -->
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="false"/>
+  </node>
+
+  <!-- Vehicle state publisher -->
+  <node name="vehicle_state_publisher" pkg="il_sim" type="vehicle_state_publisher.py" output="screen">
+    <param name="vehicle_name" value="$(arg vehicle_name)"/>
+    <param name="publish_rate" value="50.0"/>
+  </node>
+
+  <!-- Static TF publishers -->
+  <node pkg="tf" type="static_transform_publisher" name="base_to_camera"
+        args="1.5 0 1.2 0 0 0 base_link camera_link 100"/>
+  <node pkg="tf" type="static_transform_publisher" name="base_to_lidar"
+        args="0 0 1.8 0 0 0 base_link lidar_link 100"/>
+
+  <!-- RViz visualization (optional) -->
+  <node if="$(arg gui)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find il_sim)/config/visualization.rviz"/>
+</launch>

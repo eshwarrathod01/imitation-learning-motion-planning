@@ -1,0 +1,199 @@
+<?xml version="1.0"?>
+<robot name="ego_vehicle" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  
+  <!-- Constants -->
+  <xacro:property name="PI" value="3.14159265359"/>
+  <xacro:property name="vehicle_mass" value="1500.0"/>
+  <xacro:property name="vehicle_length" value="4.5"/>
+  <xacro:property name="vehicle_width" value="2.0"/>
+  <xacro:property name="vehicle_height" value="1.5"/>
+  <xacro:property name="wheel_radius" value="0.35"/>
+  <xacro:property name="wheel_width" value="0.25"/>
+  <xacro:property name="wheelbase" value="2.8"/>
+  <xacro:property name="track_width" value="1.6"/>
+
+  <!-- Base link -->
+  <link name="base_link">
+    <inertial>
+      <mass value="${vehicle_mass}"/>
+      <origin xyz="0 0 0.5"/>
+      <inertia ixx="500.0" ixy="0.0" ixz="0.0"
+               iyy="1500.0" iyz="0.0"
+               izz="1500.0"/>
+    </inertial>
+    
+    <visual>
+      <origin xyz="0 0 0.5"/>
+      <geometry>
+        <box size="${vehicle_length} ${vehicle_width} ${vehicle_height}"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.2 0.4 0.8 1.0"/>
+      </material>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 0.5"/>
+      <geometry>
+        <box size="${vehicle_length} ${vehicle_width} ${vehicle_height}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Wheels -->
+  <xacro:macro name="wheel" params="prefix side">
+    <link name="${prefix}_${side}_wheel">
+      <inertial>
+        <mass value="20.0"/>
+        <inertia ixx="1.0" ixy="0.0" ixz="0.0"
+                 iyy="1.0" iyz="0.0"
+                 izz="1.0"/>
+      </inertial>
+      
+      <visual>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.1 0.1 0.1 1.0"/>
+        </material>
+      </visual>
+      
+      <collision>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <!-- Front wheels (steerable) -->
+  <xacro:wheel prefix="front" side="left"/>
+  <xacro:wheel prefix="front" side="right"/>
+  
+  <!-- Rear wheels -->
+  <xacro:wheel prefix="rear" side="left"/>
+  <xacro:wheel prefix="rear" side="right"/>
+
+  <!-- Camera link -->
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001"/>
+    </inertial>
+    
+    <visual>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="1.5 0 1.2" rpy="0 0 0"/>
+  </joint>
+
+  <!-- LiDAR link -->
+  <link name="lidar_link">
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001"/>
+    </inertial>
+    
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.1"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 1.8" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Gazebo plugins -->
+  <gazebo>
+    <!-- Ackermann drive plugin -->
+    <plugin name="ackermann_drive" filename="libgazebo_ros_ackermann_drive.so">
+      <update_rate>50.0</update_rate>
+      <front_left_joint>front_left_wheel_joint</front_left_joint>
+      <front_right_joint>front_right_wheel_joint</front_right_joint>
+      <rear_left_joint>rear_left_wheel_joint</rear_left_joint>
+      <rear_right_joint>rear_right_wheel_joint</rear_right_joint>
+      <max_steer>0.6</max_steer>
+      <max_speed>25.0</max_speed>
+      <max_torque>2000.0</max_torque>
+      <command_topic>/vehicle/ackermann_cmd</command_topic>
+      <odometry_topic>/vehicle/odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+    </plugin>
+
+    <!-- Camera sensor -->
+    <sensor type="camera" name="front_camera">
+      <update_rate>30.0</update_rate>
+      <camera name="front_camera">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>100.0</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <alwaysOn>true</alwaysOn>
+        <updateRate>30.0</updateRate>
+        <cameraName>camera</cameraName>
+        <imageTopicName>/camera/image_raw</imageTopicName>
+        <cameraInfoTopicName>/camera/camera_info</cameraInfoTopicName>
+        <frameName>camera_link</frameName>
+      </plugin>
+    </sensor>
+
+    <!-- LiDAR sensor -->
+    <sensor type="ray" name="velodyne">
+      <pose>0 0 0 0 0 0</pose>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1800</samples>
+            <resolution>1</resolution>
+            <min_angle>-${PI}</min_angle>
+            <max_angle>${PI}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>16</samples>
+            <resolution>1</resolution>
+            <min_angle>-${15.0*PI/180.0}</min_angle>
+            <max_angle>${15.0*PI/180.0}</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.9</min>
+          <max>100.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+      <plugin name="lidar_controller" filename="libgazebo_ros_velodyne_laser.so">
+        <topicName>/lidar/points</topicName>
+        <frameName>lidar_link</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+</robot>

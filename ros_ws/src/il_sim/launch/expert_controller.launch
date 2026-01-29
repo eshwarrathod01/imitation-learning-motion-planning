@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Arguments -->
+  <arg name="scenario" default="straight_road"/>
+  <arg name="max_speed" default="15.0"/>  <!-- m/s -->
+  <arg name="lookahead_distance" default="10.0"/>  <!-- m -->
+  
+  <!-- Load scenario waypoints -->
+  <param name="scenario_file" value="$(find il_sim)/config/scenarios/$(arg scenario).yaml"/>
+  
+  <!-- Expert controller node -->
+  <node name="expert_controller" pkg="il_sim" type="expert_controller_node.py" output="screen">
+    <param name="max_speed" value="$(arg max_speed)"/>
+    <param name="lookahead_distance" value="$(arg lookahead_distance)"/>
+    
+    <!-- PID parameters -->
+    <param name="lateral_kp" value="2.0"/>
+    <param name="lateral_kd" value="0.5"/>
+    <param name="longitudinal_kp" value="0.8"/>
+    <param name="longitudinal_ki" value="0.1"/>
+    
+    <!-- Safety parameters -->
+    <param name="min_obstacle_distance" value="5.0"/>
+    <param name="emergency_brake_distance" value="3.0"/>
+    <param name="max_deceleration" value="5.0"/>
+    
+    <!-- Traffic rule parameters -->
+    <param name="red_light_stop_distance" value="2.0"/>
+    <param name="stop_sign_stop_distance" value="1.0"/>
+    <param name="stop_sign_wait_time" value="3.0"/>
+    
+    <!-- Topics -->
+    <param name="vehicle_state_topic" value="/vehicle/state"/>
+    <param name="command_topic" value="/vehicle/ackermann_cmd"/>
+    <param name="lidar_topic" value="/lidar/points"/>
+    <param name="camera_topic" value="/camera/image_raw"/>
+  </node>
+  
+  <!-- Scenario manager -->
+  <node name="scenario_manager" pkg="il_sim" type="scenario_manager_node.py" output="screen">
+    <param name="scenario_file" value="$(find il_sim)/config/scenarios/$(arg scenario).yaml"/>
+    <param name="waypoint_topic" value="/scenario/waypoints"/>
+    <param name="traffic_light_topic" value="/scenario/traffic_lights"/>
+  </node>
+</launch>
